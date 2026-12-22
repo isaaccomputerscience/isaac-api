@@ -68,7 +68,7 @@ public class PropertiesLoader {
 
     String value = loadedProperties.getProperty(key);
 
-    if (null == value) {
+    if (null == value && log.isWarnEnabled()) {
       log.warn("Failed to resolve requested property with key: {}, {}", sanitiseExternalLogValue(key),
           sanitiseExternalLogValue(propertiesFile));
     }

@@ -37,7 +37,9 @@ public class MethodNotAllowedExceptionMapper implements ExceptionMapper<jakarta.
   @Override
   public Response toResponse(final jakarta.ws.rs.NotAllowedException e) {
     String message = String.format("Request %s %s is not allowed", request.getMethod(), request.getRequestURI());
-    log.error(sanitiseExternalLogValue(message));
+    if (log.isErrorEnabled()) {
+      log.error(sanitiseExternalLogValue(message));
+    }
     return SegueErrorResponse.getMethodNotAllowedResponse(message);
   }
 }

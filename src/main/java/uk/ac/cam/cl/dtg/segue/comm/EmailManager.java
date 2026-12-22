@@ -558,8 +558,10 @@ public class EmailManager extends AbstractCommunicationQueue<EmailCommunicationM
     }
 
     if (!unknownTags.isEmpty()) {
-      log.error("Email template contains tags that were not resolved! - {}",
-          sanitiseExternalLogValue(String.valueOf(unknownTags)));
+      if (log.isErrorEnabled()) {
+        log.error("Email template contains tags that were not resolved! - {}",
+            sanitiseExternalLogValue(String.valueOf(unknownTags)));
+      }
       throw new IllegalArgumentException("Email template contains tag that was not provided! - " + unknownTags);
     }
 

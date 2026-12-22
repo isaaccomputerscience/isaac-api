@@ -44,19 +44,21 @@ public class UserAlertsWebSocketServlet extends JettyWebSocketServlet {
   protected void service(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
     // We have been seeing malformed WebSocket requests. Add some debug logging to these:
-    if (!"websocket".equalsIgnoreCase(request.getHeader("Upgrade"))) {
+    if (!"websocket".equalsIgnoreCase(request.getHeader("Upgrade")) && log.isDebugEnabled()) {
       log.debug("WebSocket Upgrade request from {} has incorrect header 'Upgrade: {}', headers: {}, 'Via: {}'.",
           sanitiseExternalLogValue(getClientIpAddr(request)), sanitiseExternalLogValue(request.getHeader("Upgrade")),
           sanitiseExternalLogValue(String.valueOf(Collections.list(request.getHeaderNames()))),
           sanitiseExternalLogValue(request.getHeader("Via")));
     }
     if (null == request.getHeader("Sec-WebSocket-Key")) {
-      log.warn("WebSocket Upgrade request from {} has missing 'Sec-WebSocket-Key' header."
-              + " 'Sec-WebSocket-Extensions: {}', 'Sec-WebSocket-Version: {}', 'User-Agent: {}'",
-          sanitiseExternalLogValue(getClientIpAddr(request)),
-          sanitiseExternalLogValue(request.getHeader("Sec-WebSocket-Extensions")),
-          sanitiseExternalLogValue(request.getHeader("Sec-WebSocket-Version")),
-          sanitiseExternalLogValue(request.getHeader("User-Agent")));
+      if (log.isWarnEnabled()) {
+        log.warn("WebSocket Upgrade request from {} has missing 'Sec-WebSocket-Key' header."
+                + " 'Sec-WebSocket-Extensions: {}', 'Sec-WebSocket-Version: {}', 'User-Agent: {}'",
+            sanitiseExternalLogValue(getClientIpAddr(request)),
+            sanitiseExternalLogValue(request.getHeader("Sec-WebSocket-Extensions")),
+            sanitiseExternalLogValue(request.getHeader("Sec-WebSocket-Version")),
+            sanitiseExternalLogValue(request.getHeader("User-Agent")));
+      }
       response.setStatus(BAD_REQUEST);
       return;
     }
@@ -66,8 +68,10 @@ public class UserAlertsWebSocketServlet extends JettyWebSocketServlet {
     if (!hostName.contains("localhost") && (null == origin || !origin.equals("https://" + hostName))) {
       // If we have no origin, or an origin not matching the current hostname; abort the Upgrade request with
       // a HTTP Forbidden. Allow an API running on localhost to bypass these origin checks.
-      log.warn("WebSocket Upgrade request has unexpected Origin: '{}'. Blocking access to: {}",
-          sanitiseExternalLogValue(origin), sanitiseExternalLogValue(request.getServletPath()));
+      if (log.isWarnEnabled()) {
+        log.warn("WebSocket Upgrade request has unexpected Origin: '{}'. Blocking access to: {}",
+            sanitiseExternalLogValue(origin), sanitiseExternalLogValue(request.getServletPath()));
+      }
       response.setStatus(FORBIDDEN);
       return;
     }

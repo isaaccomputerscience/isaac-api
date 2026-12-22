@@ -161,33 +161,30 @@ public class IsaacStringMatchValidator implements IValidator {
     int length = value.length();
     int i = 0;
     while (i < length) {
-      char c = value.charAt(i);
-      boolean afterNonWhitespace = i == 0 || !isRegexWhitespace(value.charAt(i - 1));
-      if (!isRegexWhitespace(c) || !afterNonWhitespace) {
-        result.append(c);
-        i++;
-        continue;
-      }
-      int runEnd = i;
-      while (runEnd < length && isRegexWhitespace(value.charAt(runEnd))) {
-        runEnd++;
-      }
-      int cut = -1;
-      for (int p = runEnd; p > i; p--) {
-        if (isEndOfLine(value, p)) {
-          cut = p;
-          break;
+      if (isRegexWhitespace(value.charAt(i)) && (i == 0 || !isRegexWhitespace(value.charAt(i - 1)))) {
+        int runEnd = i;
+        while (runEnd < length && isRegexWhitespace(value.charAt(runEnd))) {
+          runEnd++;
         }
-      }
-      if (cut == -1) {
-        result.append(value, i, runEnd);
+        // Remove up to the last position in the run (greedy, as the regex would) that is at the end of a line.
+        int cut = lastEndOfLineIn(value, i + 1, runEnd);
+        result.append(value, cut == -1 ? i : cut, runEnd);
         i = runEnd;
       } else {
-        result.append(value, cut, runEnd);
-        i = runEnd;
+        result.append(value.charAt(i));
+        i++;
       }
     }
     return result.toString();
+  }
+
+  private static int lastEndOfLineIn(final String value, final int from, final int to) {
+    for (int p = to; p >= from; p--) {
+      if (isEndOfLine(value, p)) {
+        return p;
+      }
+    }
+    return -1;
   }
 
   private static boolean isRegexWhitespace(final char c) {
