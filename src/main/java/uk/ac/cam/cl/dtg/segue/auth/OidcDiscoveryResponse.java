@@ -69,14 +69,6 @@ public class OidcDiscoveryResponse extends GenericJson {
     return issuer;
   }
 
-  /**
-   * Create a copy of this response, including a copy of the mutable list of supported signing algorithms.
-   * <br>
-   * Overrides the {@code clone()} inherited from the library's {@link GenericJson}, so a copy constructor is not an
-   * alternative here.
-   *
-   * @return a copy of this object that does not share mutable state with the original.
-   */
   @Override
   public OidcDiscoveryResponse clone() { // NOSONAR java:S2975 - overrides the library's Cloneable contract
     OidcDiscoveryResponse copy = (OidcDiscoveryResponse) super.clone();
