@@ -605,9 +605,7 @@ public class AssignmentFacade extends AbstractIsaacFacade {
         resultRow.add(percentageFormat.format(percentageCorrect));
 
       } else {
-        for (@SuppressWarnings("unused") String questionId : questionIds) {
-          resultRow.add(NOT_SHARING);
-        }
+        resultRow.addAll(Collections.nCopies(questionIds.size(), NOT_SHARING));
       }
       Collections.addAll(resultRows, resultRow.toArray(new String[0]));
     }
@@ -856,13 +854,9 @@ public class AssignmentFacade extends AbstractIsaacFacade {
 
       } else {
         row.add(NOT_SHARING);
-        for (@SuppressWarnings("unused") Float assignmentPercentage : assignmentPercentages) {
-          row.add(NOT_SHARING);
-        }
+        row.addAll(Collections.nCopies(assignmentPercentages.size(), NOT_SHARING));
         row.add("");
-        for (@SuppressWarnings("unused") Integer mark : marks) {
-          row.add(NOT_SHARING);
-        }
+        row.addAll(Collections.nCopies(marks.size(), NOT_SHARING));
       }
       rows.add(row.toArray(new String[0]));
     }

@@ -16,6 +16,8 @@
 
 package uk.ac.cam.cl.dtg.util;
 
+import static uk.ac.cam.cl.dtg.util.LogUtils.sanitiseExternalLogValue;
+
 import com.google.inject.Inject;
 import java.io.File;
 import java.io.FileInputStream;
@@ -66,8 +68,9 @@ public class PropertiesLoader {
 
     String value = loadedProperties.getProperty(key);
 
-    if (null == value) {
-      log.warn("Failed to resolve requested property with key: {}, {}", key, propertiesFile);
+    if (null == value && log.isWarnEnabled()) {
+      log.warn("Failed to resolve requested property with key: {}, {}", sanitiseExternalLogValue(key),
+          sanitiseExternalLogValue(propertiesFile));
     }
 
     return value;

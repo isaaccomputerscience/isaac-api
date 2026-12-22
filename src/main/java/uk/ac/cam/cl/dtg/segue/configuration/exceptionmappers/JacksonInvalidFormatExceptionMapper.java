@@ -17,6 +17,8 @@
 package uk.ac.cam.cl.dtg.segue.configuration.exceptionmappers;
 
 
+import static uk.ac.cam.cl.dtg.util.LogUtils.sanitiseExternalLogValue;
+
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.Context;
@@ -43,7 +45,9 @@ public class JacksonInvalidFormatExceptionMapper implements ExceptionMapper<Inva
   public Response toResponse(final InvalidFormatException e) {
     String message = String.format("%s on %s request to %s", e.getClass().getSimpleName(), request.getMethod(),
         request.getRequestURI());
-    log.error(message);
+    if (log.isErrorEnabled()) {
+      log.error(sanitiseExternalLogValue(message));
+    }
     return SegueErrorResponse.getBadRequestResponse("Invalid Format");
   }
 }

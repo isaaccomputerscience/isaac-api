@@ -265,13 +265,13 @@ public class UsersFacade extends AbstractSegueFacade {
         // This _might_ be suspicious, and this logging will help establish that.
         if (request.getSession() == null || request.getSession().getAttribute(ANONYMOUS_USER) == null) {
           log.error("Registration attempt from ({}) for ({}) without corresponding anonymous user!",
-              ipAddress, sanitiseExternalLogValue(registeredUser.getEmail()));
+              sanitiseExternalLogValue(ipAddress), sanitiseExternalLogValue(registeredUser.getEmail()));
         }
 
         return userManager.createNewUser(request, registeredUser, newPassword, userPreferences, registeredUserContexts);
       } catch (SegueResourceMisuseException e) {
         log.error("Blocked a registration attempt by ({}) after misuse limit hit!",
-            RequestIpExtractor.getClientIpAddr(request));
+            sanitiseExternalLogValue(RequestIpExtractor.getClientIpAddr(request)));
         return SegueErrorResponse.getRateThrottledResponse(
             "Too many registration requests. Please try again later or contact us!");
       }
