@@ -21,6 +21,7 @@ import com.google.api.client.json.JsonFactory;
 import com.google.api.client.util.Key;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -66,6 +67,16 @@ public class OidcDiscoveryResponse extends GenericJson {
 
   public String getIssuer() {
     return issuer;
+  }
+
+
+  @Override
+  public OidcDiscoveryResponse clone() {
+    OidcDiscoveryResponse copy = (OidcDiscoveryResponse) super.clone();
+    if (null != this.idTokenSigningAlgorithmsSupported) {
+      copy.idTokenSigningAlgorithmsSupported = new ArrayList<>(this.idTokenSigningAlgorithmsSupported);
+    }
+    return copy;
   }
 
 

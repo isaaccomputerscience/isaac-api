@@ -16,6 +16,7 @@
 
 package uk.ac.cam.cl.dtg.segue.comm;
 
+import static uk.ac.cam.cl.dtg.util.LogUtils.sanitiseExternalLogValue;
 import static java.util.Objects.requireNonNull;
 import static uk.ac.cam.cl.dtg.segue.api.Constants.CONTENT_VERSION_FIELDNAME;
 import static uk.ac.cam.cl.dtg.segue.api.Constants.DEFAULT_TIME_LOCALITY;
@@ -556,8 +557,9 @@ public class EmailManager extends AbstractCommunicationQueue<EmailCommunicationM
       }
     }
 
-    if (unknownTags.size() != 0) {
-      log.error("Email template contains tags that were not resolved! - {}", unknownTags);
+    if (!unknownTags.isEmpty()) {
+      log.error("Email template contains tags that were not resolved! - {}",
+          sanitiseExternalLogValue(String.valueOf(unknownTags)));
       throw new IllegalArgumentException("Email template contains tag that was not provided! - " + unknownTags);
     }
 

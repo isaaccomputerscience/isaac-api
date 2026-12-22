@@ -36,7 +36,6 @@ import uk.ac.cam.cl.dtg.isaac.dos.content.StringChoice;
 public class IsaacStringMatchValidator implements IValidator {
   private static final Logger log = LoggerFactory.getLogger(IsaacStringMatchValidator.class);
   private static final Pattern LEADING_SPACES = Pattern.compile("^\\s+", Pattern.MULTILINE);
-  private static final Pattern TRAILING_SPACES = Pattern.compile("(?<!\\s)\\s+$", Pattern.MULTILINE);
 
   @Override
   public final QuestionValidationResponse validateQuestionResponse(final Question question, final Choice answer) {
@@ -147,10 +146,62 @@ public class IsaacStringMatchValidator implements IValidator {
     }
     if (null == preserveTrailingWhitespace || !preserveTrailingWhitespace) {
       // Strip trailing whitespace by default:
-      formattedTrustedValue = TRAILING_SPACES.matcher(formattedTrustedValue).replaceAll("");
-      formattedUserValue = TRAILING_SPACES.matcher(formattedUserValue).replaceAll("");
+      formattedTrustedValue = stripTrailingWhitespace(formattedTrustedValue);
+      formattedUserValue = stripTrailingWhitespace(formattedUserValue);
     }
 
     return formattedTrustedValue.equals(formattedUserValue);
+  }
+
+  /**
+   * @return the string with trailing whitespace removed from every line.
+   */
+  private static String stripTrailingWhitespace(final String value) {
+    StringBuilder result = new StringBuilder(value.length());
+    int length = value.length();
+    int i = 0;
+    while (i < length) {
+      char c = value.charAt(i);
+      boolean afterNonWhitespace = i == 0 || !isRegexWhitespace(value.charAt(i - 1));
+      if (!isRegexWhitespace(c) || !afterNonWhitespace) {
+        result.append(c);
+        i++;
+        continue;
+      }
+      int runEnd = i;
+      while (runEnd < length && isRegexWhitespace(value.charAt(runEnd))) {
+        runEnd++;
+      }
+      int cut = -1;
+      for (int p = runEnd; p > i; p--) {
+        if (isEndOfLine(value, p)) {
+          cut = p;
+          break;
+        }
+      }
+      if (cut == -1) {
+        result.append(value, i, runEnd);
+        i = runEnd;
+      } else {
+        result.append(value, cut, runEnd);
+        i = runEnd;
+      }
+    }
+    return result.toString();
+  }
+
+  private static boolean isRegexWhitespace(final char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\f' || c == '\r';
+  }
+
+  private static boolean isEndOfLine(final String value, final int position) {
+    if (position == value.length()) {
+      return true;
+    }
+    char c = value.charAt(position);
+    if (c == '\n') {
+      return !(position > 0 && value.charAt(position - 1) == '\r');
+    }
+    return c == '\r' || c == '\u0085' || c == '\u2028' || c == '\u2029';
   }
 }

@@ -16,6 +16,8 @@
 
 package uk.ac.cam.cl.dtg.isaac.configuration.exceptionmappers;
 
+import static uk.ac.cam.cl.dtg.util.LogUtils.sanitiseExternalLogValue;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
@@ -35,7 +37,7 @@ public class MethodNotAllowedExceptionMapper implements ExceptionMapper<jakarta.
   @Override
   public Response toResponse(final jakarta.ws.rs.NotAllowedException e) {
     String message = String.format("Request %s %s is not allowed", request.getMethod(), request.getRequestURI());
-    log.error(message);
+    log.error(sanitiseExternalLogValue(message));
     return SegueErrorResponse.getMethodNotAllowedResponse(message);
   }
 }

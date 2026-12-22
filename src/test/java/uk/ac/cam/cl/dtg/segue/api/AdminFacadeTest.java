@@ -51,7 +51,6 @@ class AdminFacadeTest {
   final void beforeEach() {
     PropertiesLoader properties = createMock(PropertiesLoader.class);
     GitContentManager contentManager = createMock(GitContentManager.class);
-    String contentIndex = "";
     ILogManager logManager = createMock(ILogManager.class);
     StatisticsManager statsManager = createMock(StatisticsManager.class);
     AbstractUserPreferenceManager userPreferenceManager = createMock(AbstractUserPreferenceManager.class);

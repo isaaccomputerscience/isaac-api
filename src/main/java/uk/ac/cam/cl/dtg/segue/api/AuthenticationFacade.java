@@ -500,8 +500,11 @@ public class AuthenticationFacade extends AbstractSegueFacade {
     } catch (NumberFormatException e) {
       return SegueErrorResponse.getBadRequestResponse("Verification code is not in the correct format.");
     } catch (IncorrectCredentialsProvidedException | NoCredentialsAvailableException e) {
-      log.info("Incorrect 2FA code received for ({}). Error reason: {}", partiallyLoggedInUser.getEmail(),
-          e.getMessage());
+      if (null == partiallyLoggedInUser) {
+        return new SegueErrorResponse(Status.UNAUTHORIZED, "Incorrect code provided.").toResponse();
+      }
+      log.info("Incorrect 2FA code received for ({}). Error reason: {}",
+          sanitiseExternalLogValue(partiallyLoggedInUser.getEmail()), sanitiseExternalLogValue(e.getMessage()));
       try {
         misuseMonitor.notifyEvent(partiallyLoggedInUser.getEmail().toLowerCase(),
             SegueLoginByEmailMisuseHandler.class.getSimpleName());

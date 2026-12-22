@@ -127,7 +127,8 @@ public class SegueLocalAuthenticator implements IPasswordAuthenticator {
         luc.getPassword())) {
 
       // success, now check if we should rehash the password or not.
-      if (!preferredAlgorithm.hashingAlgorithmName().equals(hashingAlgorithmUsed.hashingAlgorithmName())) {
+      if (null != localUserAccount
+          && !preferredAlgorithm.hashingAlgorithmName().equals(hashingAlgorithmUsed.hashingAlgorithmName())) {
 
         // update the password
         this.updateUsersPasswordWithoutValidation(localUserAccount, plainTextPassword);
