@@ -166,7 +166,6 @@ public class IsaacStringMatchValidator implements IValidator {
         while (runEnd < length && isRegexWhitespace(value.charAt(runEnd))) {
           runEnd++;
         }
-        // Remove up to the last position in the run (greedy, as the regex would) that is at the end of a line.
         int cut = lastEndOfLineIn(value, i + 1, runEnd);
         result.append(value, cut == -1 ? i : cut, runEnd);
         i = runEnd;
