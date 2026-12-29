@@ -372,16 +372,23 @@ public class UserAuthenticationManager {
       // correct CORS headers. This code will merely print warnings if something doesn't look right:
       String referrer = request.getHeader("Referer");  // Note HTTP Header misspelling!
       if (null == referrer) {
-        log.warn("Authenticated request has no 'Referer' information set! Accessing: {}", request.getPathInfo());
-      } else if (!referrer.startsWith("https://" + properties.getProperty(HOST_NAME) + "/")) {
-        log.warn("Authenticated request has unexpected Referer: '{}'. Accessing: {}", referrer, request.getPathInfo());
+        if (log.isWarnEnabled()) {
+          log.warn("Authenticated request has no 'Referer' information set! Accessing: {}",
+              sanitiseExternalLogValue(request.getPathInfo()));
+        }
+      } else if (!referrer.startsWith("https://" + properties.getProperty(HOST_NAME) + "/")
+          && log.isWarnEnabled()) {
+        log.warn("Authenticated request has unexpected Referer: '{}'. Accessing: {}",
+            sanitiseExternalLogValue(referrer), sanitiseExternalLogValue(request.getPathInfo()));
       }
       // If the client sends an Origin header, we can check its value. If they do not send the header,
       // we can draw no conclusions.
       String origin = request.getHeader("Origin");
-      if (null != origin && !origin.equals("https://" + properties.getProperty(HOST_NAME))) {
-        log.warn("Authenticated request has unexpected Origin: '{}'. Accessing: {} {}", origin, request.getMethod(),
-            request.getPathInfo());
+      if (null != origin && !origin.equals("https://" + properties.getProperty(HOST_NAME))
+          && log.isWarnEnabled()) {
+        log.warn("Authenticated request has unexpected Origin: '{}'. Accessing: {} {}",
+            sanitiseExternalLogValue(origin), sanitiseExternalLogValue(request.getMethod()),
+            sanitiseExternalLogValue(request.getPathInfo()));
       }
     }
 
