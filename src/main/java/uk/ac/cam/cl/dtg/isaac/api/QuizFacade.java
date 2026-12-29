@@ -1333,7 +1333,6 @@ public class QuizFacade extends AbstractIsaacFacade {
     List<List<String>> rows = new ArrayList<>();
 
     for (RegisteredUserDTO groupMember : groupMembers) {
-      UserSummaryDTO groupMemberSummary = this.userManager.convertToUserSummaryObject(groupMember);
       List<String> row = new ArrayList<>(Arrays.asList(groupMember.getGivenName(), groupMember.getFamilyName()));
       List<String> quizTotals = new ArrayList<>();
       List<String> questionResults = new ArrayList<>();
@@ -1407,9 +1406,7 @@ public class QuizFacade extends AbstractIsaacFacade {
               }
             }
           } else {
-            for (String id : questionIds) {
-              questionResults.add("REVOKED");
-            }
+            questionResults.addAll(Collections.nCopies(questionIds.size(), "REVOKED"));
           }
         }
       }

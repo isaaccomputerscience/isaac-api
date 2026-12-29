@@ -16,6 +16,7 @@
 
 package uk.ac.cam.cl.dtg.segue.api;
 
+import static uk.ac.cam.cl.dtg.util.LogUtils.sanitiseExternalLogValue;
 import static uk.ac.cam.cl.dtg.isaac.api.Constants.DEFAULT_MISUSE_STATISTICS_LIMIT;
 import static uk.ac.cam.cl.dtg.segue.api.Constants.EnvironmentType;
 import static uk.ac.cam.cl.dtg.segue.api.Constants.MAILGUN_SECRET_KEY;
@@ -67,8 +68,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.apache.commons.codec.binary.Hex;
@@ -479,7 +478,7 @@ public class AdminFacade extends AbstractSegueFacade {
         return SegueErrorResponse.getBadRequestResponse("Malformed Request");
       }
 
-      String remoteIpAddress = RequestIpExtractor.getClientIpAddr(request);
+      String remoteIpAddress = sanitiseExternalLogValue(RequestIpExtractor.getClientIpAddr(request));
       String expectedHeader = "Bearer " + endpointToken;
       if (!expectedHeader.equals(providedAuthHeader)) {
         log.warn(String.format("Request from (%s) attempted to set email delivery statuses with invalid token!",
@@ -540,7 +539,7 @@ public class AdminFacade extends AbstractSegueFacade {
 
       this.userManager.updateUserEmailVerificationStatus(recipientEmail, EmailVerificationStatus.DELIVERY_FAILED);
 
-      String remoteIpAddress = RequestIpExtractor.getClientIpAddr(request);
+      String remoteIpAddress = sanitiseExternalLogValue(RequestIpExtractor.getClientIpAddr(request));
       log.info(String.format("Request from (%s) updated the status of 1 email to DELIVERY_FAILED.", remoteIpAddress));
 
       return Response.ok().build();
@@ -594,7 +593,7 @@ public class AdminFacade extends AbstractSegueFacade {
           this.userManager.updateUserEmailVerificationStatus(recipientEmail, EmailVerificationStatus.DELIVERY_FAILED);
         }
       }
-      String remoteIpAddress = RequestIpExtractor.getClientIpAddr(request);
+      String remoteIpAddress = sanitiseExternalLogValue(RequestIpExtractor.getClientIpAddr(request));
       log.info(String.format("Request from (%s) updated the status of %s emails to DELIVERY_FAILED.", remoteIpAddress,
           eventDetailsList.size()));
       return Response.ok().build();
@@ -660,7 +659,7 @@ public class AdminFacade extends AbstractSegueFacade {
         }
       }
       userPreferenceManager.saveUserPreferences(userPreferencesToUpdate);
-      String remoteIpAddress = RequestIpExtractor.getClientIpAddr(request);
+      String remoteIpAddress = sanitiseExternalLogValue(RequestIpExtractor.getClientIpAddr(request));
       log.info(String.format("Request from (%s) unsubscribed %s emails from NEWS_AND_UPDATES emails.", remoteIpAddress,
           userPreferencesToUpdate.size()));
       return Response.ok().build();
@@ -899,9 +898,6 @@ public class AdminFacade extends AbstractSegueFacade {
       } else {
         foundUsers = this.userManager.findUsers(userPrototype);
       }
-      Map<Long, RegisteredUserDTO> userMapById =
-          foundUsers.parallelStream().collect(Collectors.toMap(RegisteredUserDTO::getId, Function.identity()));
-
       // Calculate the ETag
       EntityTag etag = new EntityTag(foundUsers.size() + foundUsers.toString().hashCode()
           + userPrototype.toString().hashCode() + "");

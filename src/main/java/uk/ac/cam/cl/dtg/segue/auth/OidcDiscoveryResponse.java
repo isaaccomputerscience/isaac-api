@@ -21,6 +21,7 @@ import com.google.api.client.json.JsonFactory;
 import com.google.api.client.util.Key;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -68,6 +69,14 @@ public class OidcDiscoveryResponse extends GenericJson {
     return issuer;
   }
 
+  @Override
+  public OidcDiscoveryResponse clone() { // NOSONAR java:S2975 - overrides the library's Cloneable contract
+    OidcDiscoveryResponse copy = (OidcDiscoveryResponse) super.clone();
+    if (null != this.idTokenSigningAlgorithmsSupported) {
+      copy.idTokenSigningAlgorithmsSupported = new ArrayList<>(this.idTokenSigningAlgorithmsSupported);
+    }
+    return copy;
+  }
 
   /**
    * Alternatively, load saved OIDC IdP metadata from disk.
